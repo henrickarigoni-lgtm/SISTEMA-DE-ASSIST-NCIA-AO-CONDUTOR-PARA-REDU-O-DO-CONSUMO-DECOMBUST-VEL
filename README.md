@@ -1,6 +1,8 @@
 # Desenvolvimento de um sistema de assistência ao condutor para redução do consumo de combustível
 
-Código do sistema de aquisição de dados e do painel de telemetria do Trabalho de Conclusão de Curso (UFSC).
+Em uma motocicleta de câmbio manual, a marcha e o momento de soltar o acelerador alteram o consumo, e os estudos com motocicletas medem o consumo sem orientar o condutor.
+
+Este repositório reúne o código do sistema de aquisição de dados e do painel de telemetria do Trabalho de Conclusão de Curso (UFSC).
 
 | Pasta | Conteúdo |
 |---|---|
