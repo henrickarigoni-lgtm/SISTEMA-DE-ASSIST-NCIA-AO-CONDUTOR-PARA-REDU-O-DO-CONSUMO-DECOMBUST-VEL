@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAV Telemetria</title>
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="status">
+      <span id="status-ponto" class="ponto"></span>
+      <span id="status-texto">Conectando…</span>
+      <span id="status-taxa" class="taxa"></span>
+    </div>
+    <div class="acoes">
+      <a id="baixar-csv" class="botao" href="#" download>Download CSV</a>
+    </div>
+    <img class="logo" src="lav-logo.png" alt="LAV">
+  </header>
+
+  <main id="painel">
+    <!-- Cartoes montados pelo app.js a partir da lista CARTOES -->
+  </main>
+
+  <script src="grafico.js"></script>
+  <script src="js/dados_falsos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

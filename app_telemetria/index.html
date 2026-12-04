@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAV Telemetria</title>
+  <script>/* tema salvo antes de desenhar (sem piscar); ?tema=claro|escuro forca */
+    try { var t = new URLSearchParams(location.search).get("tema") || JSON.parse(localStorage.getItem("lav.tema") || '"escuro"'); document.documentElement.dataset.tema = t === "claro" ? "claro" : "escuro"; } catch (e) {}
+  </script>
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=20261118203910">
+  <link rel="stylesheet" href="css/app.css?v=20261121-consumo-analogico">
+</head>
+<body>
+  <aside id="menu">
+    <div class="topo"><img src="lav-logo.png" alt="LAV"><b>LAV Telemetria</b></div>
+    <nav id="nav"><!-- gerado pelo app.js a partir de LAV.TELAS --></nav>
+    <div class="status">
+      <div><span id="st-ponto" class="ponto"></span><span class="txt" id="st-texto">Conectando…</span></div>
+      <div class="txt" id="st-taxa"></div>
+    </div>
+    <div class="botoes-menu">
+      <button id="tema" title="Fundo claro / escuro"></button>
+      <button class="recolher" id="recolher" title="Recolher menu">‹</button>
+    </div>
+  </aside>
+  <main id="tela"></main>
+
+  <!-- ordem importa: catalogo -> canais -> conexao -> dados -> resto -->
+  <script src="js/catalogo.js?v=20261118203910"></script>
+  <script src="js/tema.js?v=20261118203910"></script>
+  <script src="js/canais.js?v=20261118203910"></script>
+  <script src="js/can_catalogo_dids.js?v=20261118203910"></script>
+  <script src="js/can_catalogo.js?v=20261118203910"></script>
+  <script src="js/setup_catalogo.js?v=20261121-inj-est1"></script>
+  <script src="js/dados_falsos.js?v=20261118203910"></script>
+  <script src="js/conexao.js?v=20261118203910"></script>
+  <script src="js/dados.js?v=20261118203910"></script>
+  <script src="js/csv.js?v=20261118203910"></script>
+  <script src="js/sessoes.js?v=20261118203910"></script>
+  <script src="js/importadores.js?v=20261118203910"></script>
+  <script src="js/tracados_referencia.js?v=20261118203910"></script>
+  <script src="js/armazem.js?v=20261121-inj-est1"></script>
+  <script src="js/plot.js?v=20261118203910"></script>
+  <script src="js/mapa.js?v=20261118203910"></script>
+  <script src="js/canais_vivo.js?v=20261118203910"></script>
+  <script src="js/orientacao.js?v=20261118203910"></script>
+  <script src="js/sim_mpc.js?v=20261118203910"></script>
+  <script src="js/falhas.js?v=20261118203910"></script>
+  <script src="js/replay.js?v=20261118203910"></script>
+  <script src="js/voltas.js?v=20261118203910"></script>
+  <script src="js/simulador.js?v=20261118203910"></script>
+  <script src="js/dashboard.js?v=20261118203910"></script>
+  <script src="vendor/leaflet/leaflet.js?v=20261118203910"></script>
+  <script src="js/mapa_real.js?v=20261118203910"></script>
+  <script src="js/app.js?v=20261118203910"></script>
+  <script src="js/versao.js?v=20261118203910"></script>
+  <script src="js/telas/caracterizacao.js?v=20261121-tracados-api"></script>
+  <script src="js/telas/mapa_tracado.js?v=20261118203910"></script>
+  <script src="js/telas/ao_vivo.js?v=20261118203910"></script>
+  <script src="js/mostrador.js?v=20261118203910"></script>
+  <script src="js/telas/dashboard.js?v=20261121-consumo-analogico"></script>
+  <script src="js/telas/can.js?v=20261118203910"></script>
+  <script src="js/telas/orientacao.js?v=20261118203910"></script>
+  <script src="js/telas/analises.js?v=20261121-analise"></script>
+  <script src="js/telas/ensaios.js?v=20261118203910"></script>
+  <script src="js/teclado_tatil.js?v=20261121b"></script>
+  <script>LAV.app.iniciar(); LAV.versao.iniciar(); LAV.orientacao.iniciar();</script>
+</body>
+</html>

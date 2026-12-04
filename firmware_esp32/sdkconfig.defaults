@@ -1,0 +1,37 @@
+# Configurações default do projeto
+#
+# ATENCAO: este arquivo so e lido quando NAO existe um sdkconfig. O sdkconfig
+# da raiz foi movido para sdkconfig.revertido_115200 em 01/09/2026 porque
+# alguma coisa no fluxo do VS Code ficava regravando nele o baud antigo
+# (115200) por cima do 921600. Sem sdkconfig, o ESP-IDF regenera tudo daqui.
+# Se voce precisar mudar uma opcao, mude AQUI e depois rode idf.py fullclean -
+# nao no menuconfig, senao o sdkconfig volta a existir e o problema volta.
+
+CONFIG_IDF_TARGET="esp32"
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# WiFi
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=y
+
+# TWAI (CAN) - usando legacy driver, suprime warning de deprecação
+CONFIG_TWAI_ISR_IN_IRAM=y
+CONFIG_TWAI_SUPPRESS_DEPRECATE_WARN=y
+CONFIG_TWAI_SKIP_LEGACY_CONFLICT_CHECK=y
+
+# Log
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# Console UART - 921600 em vez dos 115200 default.
+# A captura de telemetria imprime ~2 linhas por sinal decodificado na mesma
+# UART. A 115200 isso custava ~7 ms por sinal (133 ms de um ciclo de 530 ms,
+# medido no Log_010) e era o segundo maior gasto do laco de aquisicao, atras
+# so da latencia da propria ECU. Aqui esta tambem, e nao so no sdkconfig,
+# para sobreviver a um fullclean/regeneracao.
+# Rode o capture_log.py com o mesmo baud.
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+
+# LWIP - aumenta socket buffer pra TCP de alta vazão
+CONFIG_LWIP_MAX_SOCKETS=10
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
+CONFIG_LWIP_TCP_WND_DEFAULT=16384

@@ -1,0 +1,112 @@
+{
+ "_comentario": "Vocabulario do canal de audio. Um arquivo <id>.wav por frase em cada pasta de voz (audio/frases/<voz>/). Para gravar a SUA voz: crie audio/frases/minha_voz/ com os mesmos nomes (mono, 22050 Hz, WAV) e rode tools/gerar_frases.py para atualizar o indice. Frase sem arquivo cai na voz do navegador.",
+ "frases": {
+  "sobe_2": "Troque para a segunda.",
+  "sobe_3": "Troque para a terceira.",
+  "sobe_4": "Troque para a quarta.",
+  "sobe_5": "Troque para a quinta.",
+  "sobe_6": "Troque para a sexta.",
+  "desce_1": "Reduza para a primeira.",
+  "desce_2": "Reduza para a segunda.",
+  "desce_3": "Reduza para a terceira.",
+  "desce_4": "Reduza para a quarta.",
+  "desce_5": "Reduza para a quinta.",
+  "freio_quente": "Freio quente. Alivie as frenagens.",
+  "alivie_acelerador": "Alivie o acelerador.",
+  "pode_acelerar": "Reta. Pode acelerar.",
+  "mantenha": "Mantenha o ritmo.",
+  "gps_perdido": "Sinal de GPS perdido.",
+  "orientacao_pausada": "Orientação pausada.",
+  "teste_alerta": "Teste de alerta.",
+  "teste_orientacao": "Teste de orientação."
+ },
+ "pecas": {
+  "n0": "zero",
+  "n1": "um",
+  "n2": "dois",
+  "n3": "três",
+  "n4": "quatro",
+  "n5": "cinco",
+  "n6": "seis",
+  "n7": "sete",
+  "n8": "oito",
+  "n9": "nove",
+  "n10": "dez",
+  "n11": "onze",
+  "n12": "doze",
+  "n13": "treze",
+  "n14": "quatorze",
+  "n15": "quinze",
+  "n16": "dezesseis",
+  "n17": "dezessete",
+  "n18": "dezoito",
+  "n19": "dezenove",
+  "n20": "vinte",
+  "n30": "trinta",
+  "n40": "quarenta",
+  "n50": "cinquenta",
+  "n60": "sessenta",
+  "n70": "setenta",
+  "n80": "oitenta",
+  "n90": "noventa",
+  "n100": "cem",
+  "cento": "cento",
+  "n200": "duzentos",
+  "e": "e",
+  "velocidade": "Velocidade",
+  "freie_em": "Freie em",
+  "metros": "metros",
+  "acelere_ate": "Acelere até",
+  "reduza_para": "Reduza para",
+  "km_h": "quilômetros por hora",
+  "freie_agora": "Freie agora.",
+  "curva_a_frente": "Curva à frente.",
+  "pode_acelerar_curto": "Pode acelerar."
+ },
+ "_comentario_pecas": "Pedacos para montar frases com valores variaveis do MPC (ex.: velocidade + n60 + e + n5). Mesmos nomes em cada pasta de voz.",
+ "voz": {
+  "piper": "cadu",
+  "length_scale": 0.95,
+  "noise_scale": 0.667,
+  "noise_w": 0.8,
+  "_comentario": "length_scale: <1 mais rapido; noise_scale: variacao (menor = mais estavel); noise_w: ritmo."
+ },
+ "pronuncia": {
+  "freie_agora": "Freie, agora.",
+  "freie_em": "Freie, em"
+ },
+ "_comentario_pronuncia": "id -> texto escrito do jeito que deve SOAR (corrige erros de pronuncia da voz). A tela mostra o texto normal.",
+ "modelos": {
+  "vel": {
+   "texto": "Velocidade {n}.",
+   "de": 10,
+   "ate": 120,
+   "passo": 5
+  },
+  "acel": {
+   "texto": "Acelere até {n}.",
+   "de": 10,
+   "ate": 120,
+   "passo": 5
+  },
+  "red": {
+   "texto": "Reduza para {n}.",
+   "de": 10,
+   "ate": 120,
+   "passo": 5
+  },
+  "frear": {
+   "texto": "Freie em {n} metros.",
+   "de": 20,
+   "ate": 200,
+   "passo": 10,
+   "falar": "Freie, em {n} metros."
+  }
+ },
+ "_comentario_modelos": "Frases inteiras geradas para cada valor (id = <modelo>_<n>), sem emendas. Fora da faixa, o app usa os pedacos.",
+ "compactar": [
+  "freie_em",
+  "freie_agora",
+  "frear_*"
+ ]
+}

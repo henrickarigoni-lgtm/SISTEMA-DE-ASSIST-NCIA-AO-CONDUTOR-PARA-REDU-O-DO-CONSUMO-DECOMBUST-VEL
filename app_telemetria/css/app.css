@@ -1,0 +1,363 @@
+/* LAV Telemetria — painel de instrumentos. Cores da revisao de nov/2026 (docs/REVISAO_2026-11.md, secao 4).
+   Nomes das variaveis mantidos: --fundo = plano, --painel = superficie, --painel2 = elevado, --linha = fio,
+   --eixo = eixo, --fraco = texto secundario, --apagado = texto apagado. Cor de estado so para estado. */
+:root {
+  --fundo: #0d0d0d; --painel: #1a1a19; --painel2: #232322; --linha: #2c2c2a; --eixo: #383835;
+  --texto: #f0efec; --fraco: #c3c2b7; --apagado: #898781; --acento: #f2682a; --ok: #0ca30c; --aviso: #fab219; --erro: #e5534b;
+  --menu: #121212; --mapa-fundo: #1a1a19; --no-acento: #0b0b0b; --realce: rgba(242,104,42,.14);
+  --relevo: inset 0 1px 0 rgba(255,255,255,.035), 0 1px 2px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+/* fundo claro: mais legivel sob sol (sem reflexo do fundo escuro) */
+:root[data-tema="claro"] {
+  --fundo: #f9f9f7; --painel: #fcfcfb; --painel2: #f0efec; --linha: #e1e0d9; --eixo: #c3c2b7;
+  --texto: #0b0b0b; --fraco: #52514e; --apagado: #898781; --acento: #d9531c; --ok: #006300; --aviso: #8a5a00; --erro: #c62828;
+  --menu: #fcfcfb; --mapa-fundo: #f0efec; --no-acento: #fff; --realce: rgba(217,83,28,.10);
+  --relevo: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(11,11,11,.08);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--texto); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { display: flex; overflow: hidden; }
+a { color: var(--acento); }
+button, select, input, textarea { font: inherit; color: var(--texto); background: var(--painel2); border: 1px solid var(--linha); border-radius: 6px; padding: 5px 9px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--acento); }
+button.primario { background: var(--acento); color: var(--no-acento); border-color: var(--acento); font-weight: 600; }
+input[type=checkbox], input[type=radio] { accent-color: var(--acento); }
+input[type=range] { padding: 0; accent-color: var(--acento); }
+
+/* ---- menu lateral ---- */
+#menu { width: 210px; flex: none; background: var(--menu); border-right: 1px solid var(--linha); display: flex; flex-direction: column; transition: width .15s; }
+#menu.recolhido { width: 56px; }
+#menu .topo { display: flex; align-items: center; gap: 8px; padding: 12px 10px; }
+#menu .topo img { width: 34px; height: 34px; }
+#menu .topo b { font-size: 15px; white-space: nowrap; }
+#menu nav { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px; }
+/* indicador do item ativo: desliza (so transform) */
+#menu nav .indicador { position: absolute; left: 6px; right: 6px; top: 0; height: 0; border-radius: 8px; background: var(--realce); box-shadow: inset 2px 0 0 var(--acento);
+  transition: transform .26s cubic-bezier(.3,.7,.3,1), height .26s; pointer-events: none; }
+#menu nav a { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--texto); text-decoration: none; white-space: nowrap; overflow: hidden; }
+#menu nav a:hover { color: var(--acento); }
+#menu nav a.ativo { color: var(--acento); }
+#menu nav a .ic { width: 20px; text-align: center; flex: none; font-size: 16px; }
+#menu.recolhido .txt, #menu.recolhido .topo b, #menu.recolhido .status .txt { display: none; }
+#menu .status { padding: 10px; border-top: 1px solid var(--linha); font-size: 12px; color: var(--fraco); }
+#menu .status .ponto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--erro); margin-right: 6px; }
+#menu .status .ponto.ok { background: var(--ok); }
+.botoes-menu { display: flex; gap: 6px; margin: 6px 10px 10px; flex: none; }
+.botoes-menu #tema { flex: 1; }
+#menu.recolhido .botoes-menu { flex-direction: column; }
+.botoes-menu button { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden; }
+#menu.recolhido .botoes-menu { margin: 6px 6px 10px; }
+.selo-sim { display: inline-block; background: #ffeb3b; color: #000; font-weight: 700; font-size: 11px; border-radius: 4px; padding: 1px 6px; }
+
+/* ---- area principal ---- */
+#tela { flex: 1; overflow: auto; padding: 16px 20px 40px; min-width: 0; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 18px 0 8px; color: var(--fraco); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.sub { color: var(--fraco); margin: 0 0 14px; }
+.cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; box-shadow: var(--relevo); }
+.linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grade { display: grid; gap: 12px; }
+.fraco { color: var(--fraco); }
+.pequeno { font-size: 12px; }
+.abas { display: flex; gap: 4px; border-bottom: 1px solid var(--linha); margin-bottom: 14px; flex-wrap: wrap; }
+.abas a { padding: 8px 14px; color: var(--fraco); text-decoration: none; border-bottom: 2px solid transparent; }
+.abas a.ativo { color: var(--texto); border-color: var(--acento); }
+.abas a .pct { font-size: 11px; color: var(--fraco); margin-left: 4px; }
+.selo { display: inline-block; font-size: 11px; border-radius: 10px; padding: 1px 8px; color: #000; white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+th { color: var(--fraco); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--painel); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.vazio { color: var(--fraco); padding: 24px; text-align: center; }
+
+/* ---- formulario de parametros ---- */
+.param { display: grid; grid-template-columns: minmax(180px, 1.4fr) 120px 120px 130px minmax(160px, 2fr); gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.param .rot { padding-top: 5px; }
+.param .rot small { display: block; color: var(--fraco); font-size: 11px; }
+.param input, .param select { width: 100%; }
+.param .ref { font-size: 11px; color: var(--fraco); }
+.param .fora { color: var(--erro); font-size: 11px; }
+.param.cab { font-size: 12px; color: var(--fraco); border-bottom: 1px solid var(--linha); padding-bottom: 4px; }
+@media (max-width: 900px) { .param { grid-template-columns: 1fr 1fr; } .param.cab { display: none; } }
+
+/* ---- analises ---- */
+.analise { display: grid; grid-template-columns: 280px 1fr; gap: 12px; height: calc(100vh - 90px); }
+.analise .lado { overflow: auto; }
+.analise .lado .cartao { margin-bottom: 10px; }
+.analise .lado label { display: block; padding: 2px 0; }
+.analise .canais label { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.analise .canais label.desl { opacity: .4; }
+.analise .canais .grupo { font-size: 11px; color: var(--fraco); margin: 8px 0 2px; text-transform: uppercase; }
+.analise .graficos { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
+.analise .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 6px; flex: 1 1 220px; min-height: 180px; display: flex; flex-direction: column; }
+.analise .painel canvas { flex: 1; width: 100%; min-height: 0; display: block; }
+/* Gráfico em primeiro plano; mapa compacto ao lado; estatísticas em faixa abaixo. */
+.analise .area-dados { display: grid; grid-template-columns: minmax(0, 2fr) minmax(210px, .72fr); align-items: stretch; gap: 8px; flex: 1 1 0; min-height: 0; }
+.analise #paineis { height: 100%; min-height: 0; }
+.analise .painel-mapa { align-self: start; flex: none; width: 100%; height: min(46vh, 380px); min-height: 200px; }
+.analise .painel-mapa canvas { flex: 1; width: 100%; min-height: 0; display: block; }
+.analise .stats { flex: none; max-height: 240px; min-height: 0; overflow: auto; }
+.ponto-estado { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+/* Tela do Pi (1024×600): conservar gráfico e mapa lado a lado, com o gráfico dominante. */
+@media (max-height: 650px) and (min-width: 761px) {
+  .analise { grid-template-columns: 210px minmax(0, 1fr); height: calc(100vh - 76px); }
+  .analise .area-dados { grid-template-columns: minmax(0, 1.8fr) minmax(150px, .6fr); align-items: stretch; min-height: 0; }
+  .analise #paineis { height: 100%; min-height: 0; }
+  .analise .painel-mapa { height: min(34vh, 200px); min-height: 150px; }
+  .analise .stats { max-height: 150px; }
+}
+/* Em telas estreitas, pôr o gráfico primeiro e deixar os filtros abaixo. */
+@media (max-width: 760px) {
+  .analise { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+  .analise .graficos { grid-row: 1; min-height: 0; overflow: visible; }
+  .analise .lado { grid-row: 2; max-height: 150px; }
+  .analise .area-dados { grid-template-columns: minmax(0, 1fr); flex: none; min-height: 0; }
+  .analise #paineis { min-height: 360px; }
+  .analise .painel { min-height: 220px; }
+  .analise .painel-mapa { height: 180px; min-height: 180px; }
+  .analise .stats { max-height: none; }
+}
+
+.mapa-grande { width: 100%; height: calc(100vh - 200px); min-height: 300px; display: block; background: var(--mapa-fundo); border-radius: 10px; }
+.dica { background: var(--realce); border-left: 3px solid var(--acento); padding: 8px 12px; border-radius: 4px; margin: 8px 0; font-size: 13px; }
+
+/* ---- mapa real (Leaflet) ---- */
+.leaflet-container { background: var(--mapa-fundo); font: 12px system-ui, sans-serif; }
+div.mapa-grande { border: 1px solid var(--linha); }
+details summary { cursor: pointer; }
+/* seletor de camadas (icone do Leaflet, aberto por toque): opcoes com altura de dedo */
+.lav-camadas label { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 14px; cursor: pointer; color: #333; }
+.lav-camadas input[type=radio] { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }
+
+/* ---- ao vivo ---- */
+.cartao-canal { cursor: pointer; user-select: none; }
+.cartao-canal:hover { border-color: #666; }
+.cartao-canal.sel { border-width: 2px; }
+#menu .status .ponto.aviso { background: var(--aviso); }
+
+/* ---- parametros: rotulo explicativo, valor calculado, tabela (curva) ---- */
+.param .info { display: block; color: var(--ok); font-size: 12px; margin-top: 2px; }
+.param.largo .tab-campo { grid-column: 2 / -1; }
+.tab-edit table { width: auto; }
+.tab-edit td, .tab-edit th { padding: 3px 4px; border: none; background: transparent; position: static; }
+.tab-edit input { width: 96px; }
+.tab-edit .acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.tab-edit canvas { display: block; width: 100%; max-width: 360px; height: 120px; margin-top: 6px; background: var(--painel2); border-radius: 6px; }
+
+/* ---- mapa e tracado: mapa ocupa a altura toda ---- */
+.mapa-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; }
+.tracado-layout { grid-template-columns: 330px minmax(0, 1fr); }
+.can-grade { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+
+/* =====================================================================================
+   DASHBOARD: painel de instrumentos em tres vistas. Menos caixas, fios finos, profundidade discreta.
+   ===================================================================================== */
+.dash-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.vistas { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--linha); border-radius: 10px; background: var(--painel); }
+.vistas button { border: 0; background: transparent; color: var(--fraco); font-weight: 650; padding: 6px 16px; border-radius: 7px; min-height: 34px; transition: background-color .2s, color .2s; }
+.vistas button.ativo { background: var(--painel2); color: var(--texto); box-shadow: var(--relevo), inset 0 -2px 0 var(--acento); }
+.dash-replay { margin-left: auto; color: var(--fraco); font-size: 13px; }
+.dash-replay summary { cursor: pointer; list-style: revert; }
+.dash-replay[open] { flex-basis: 100%; margin-left: 0; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 10px; background: var(--painel); }
+.dash { display: grid; gap: 10px; height: calc(100vh - 100px); min-height: 430px; min-width: 0; }
+.dash > *, .dash-col > * { min-width: 0; min-height: 0; }
+.dash-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.dash-quadro { background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; box-shadow: var(--relevo); padding: 10px; display: flex; flex-direction: column; min-height: 0; }
+.dash-rot { font-size: 11px; font-weight: 750; letter-spacing: .12em; color: var(--apagado); margin-bottom: 6px; display: flex; gap: 8px; align-items: baseline; }
+.dash-nota { font-size: 12px; color: var(--apagado); text-align: center; min-height: 1.2em; }
+.dash-inst { min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.dash-inst .mostrador { height: 100%; width: auto; }
+/* pilotagem */
+.dash-pilotagem { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .95fr); }
+.dash-mapa { padding: 10px; }
+.dash-velo { align-items: stretch; }
+.dash-velo .dash-inst { flex: 1; }
+.dash-luzes { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; padding: 4px 8%; }
+.dash-luzes i { height: 8px; border-radius: 4px; background: var(--painel2); box-shadow: inset 0 0 0 1px var(--linha); transition: background-color .12s, box-shadow .12s; }
+.dash-luzes i.aceso { background: var(--ok); box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 60%, transparent); }
+.dash-luzes i.medio { background: var(--aviso); box-shadow: 0 0 6px color-mix(in srgb, var(--aviso) 60%, transparent); }
+.dash-luzes i.alto { background: var(--erro); box-shadow: 0 0 8px color-mix(in srgb, var(--erro) 70%, transparent); }
+.dash-velo-rodape { display: flex; justify-content: center; gap: 0; border-top: 1px solid var(--linha); padding-top: 6px; }
+.dash-velo-rodape > div { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.dash-velo-rodape > div + div { border-left: 1px solid var(--linha); }
+.dash-velo-rodape small { font-size: 11px; font-weight: 750; letter-spacing: .12em; color: var(--apagado); }
+.dash-marcha b { font-size: 34px; font-weight: 800; line-height: 1.05; }
+.dash-marcha sup { font-size: .45em; vertical-align: .9em; color: var(--fraco); }
+.dash-rpm b { font-size: 24px; font-weight: 750; line-height: 1.45; }
+.dash-rpm b span { font-size: 12px; color: var(--fraco); margin-left: 3px; font-weight: 600; }
+.dash-cons { flex: 1.35; }
+.dash-cons .dash-inst { flex: 1; }
+.dash-cons-curva { display: flex; flex: 1 1 92px; flex-direction: column; min-height: 92px; border-top: 1px solid var(--linha); padding-top: 4px; }
+.dash-cons-curva-top { display: flex; justify-content: space-between; gap: 6px; color: var(--apagado); font-size: 9px; font-weight: 750; letter-spacing: .07em; white-space: nowrap; }
+.dash-cons-curva canvas { display: block; flex: 1; width: 100%; min-height: 0; }
+.dash-cons-curva small { min-height: 1.2em; color: var(--apagado); font-size: 9px; text-align: center; }
+.dash-freio { flex: 1; gap: 8px; justify-content: space-between; }
+.dash-freio-lin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dash-temp { flex: none; white-space: nowrap; }
+.dash-temp b { font-size: 34px; font-weight: 750; line-height: 1; }
+.dash-temp span { font-size: 15px; color: var(--fraco); margin-left: 2px; }
+.dash-estado { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-size: 12px; font-weight: 750; letter-spacing: .04em;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--linha); color: var(--fraco); }
+.dash-estado .dash-led { width: 8px; height: 8px; flex: none; }
+.dash-estado.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, transparent); } .dash-estado.ok .dash-led { background: var(--ok); }
+.dash-estado.aviso { color: var(--aviso); border-color: color-mix(in srgb, var(--aviso) 55%, transparent); } .dash-estado.aviso .dash-led { background: var(--aviso); }
+.dash-estado.frio { color: var(--fraco); } .dash-estado.frio .dash-led { background: var(--fraco); }
+.dash-carga-cab { display: flex; justify-content: space-between; align-items: baseline; }
+.dash-carga-cab small { font-size: 11px; font-weight: 750; letter-spacing: .12em; color: var(--apagado); }
+.dash-carga-cab b { font-size: 17px; font-weight: 750; }
+.dash-carga-barra { height: 6px; border-radius: 3px; background: var(--painel2); box-shadow: inset 0 0 0 1px var(--linha); overflow: hidden; margin-top: 5px; }
+.dash-carga-barra span { display: block; height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(0); transition: transform .15s linear; }
+.dash-log { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 750; font-size: 14px; letter-spacing: .06em; margin-top: 8px; padding: 9px; min-height: 40px;
+  border: 1px solid color-mix(in srgb, var(--erro) 70%, transparent); border-radius: 10px; background: var(--painel2); color: var(--texto); }
+.dash-led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--erro); }
+.dash-log.gravando { background: var(--erro); border-color: var(--erro); color: #fff; }
+.dash-log.gravando .dash-led { background: #fff; animation: dash-pisca 1s infinite; }
+@keyframes dash-pisca { 50% { opacity: .25; } }
+/* dinamica e motor */
+.dash-dinamica { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.dash-dinamica .dash-inst, .dash-motor .dash-inst, .dash-analogo { background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; box-shadow: var(--relevo); padding: 8px; }
+.dash-analogo { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.dash-analogo small { color: var(--apagado); font-size: 9px; font-weight: 750; letter-spacing: .07em; text-align: center; white-space: nowrap; }
+.dash-motor .dash-analogo .dash-inst { flex: 1; border: 0; background: transparent; box-shadow: none; padding: 0; }
+.dash-disp { grid-column: span 2; }
+.dash-disp canvas { flex: 1; width: 100%; min-height: 0; display: block; }
+.dash-motor { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; }
+.dash-motor .dash-inst .mostrador { height: auto; width: 100%; max-width: min(100%, 46vh); }
+.dash-leituras { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; box-shadow: var(--relevo); }
+.dash-leitura { display: flex; flex-direction: column; justify-content: center; padding: 8px 14px; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.dash-leitura:nth-child(3n) { border-right: 0; } .dash-leitura:nth-child(n+4) { border-bottom: 0; }
+.dash-leitura small { font-size: 11px; font-weight: 750; letter-spacing: .12em; color: var(--apagado); }
+.dash-leitura b { font-size: 26px; font-weight: 750; line-height: 1.1; }
+.dash-leitura span { font-size: 12px; color: var(--fraco); }
+.dash-leitura.sem-dado b { color: var(--apagado); }
+@media (max-width: 1100px), (max-height: 700px) {
+  .dash { height: calc(100vh - 66px); gap: 8px; }
+  .dash-topo { margin-bottom: 6px; }
+  .vistas button { padding: 4px 12px; min-height: 32px; }
+  .dash-col { gap: 8px; }
+  .dash-quadro { padding: 8px; }
+  .dash-temp b { font-size: 30px; }
+  .dash-leitura b { font-size: 22px; }
+}
+/* mapa de navegacao */
+.dash-nav { position: relative; flex: 1; margin: 8px 0; min-height: 0; overflow: hidden; border-radius: 10px; background: #e8e4dc;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), inset 0 2px 8px rgba(0,0,0,.25); }
+.dash-nav-giro { position: absolute; transition: transform .6s cubic-bezier(.3,.7,.4,1); will-change: transform; }
+.dash-nav-mapa { width: 100%; height: 100%; background: #e8e4dc; }
+.dash-seta { position: absolute; left: 50%; top: 72%; width: 34px; height: 39px; transform: translate(-50%, -38%); filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); display: none; z-index: 500; }
+.dash-nav.com-gps .dash-seta { display: block; }
+.dash-bussola { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.92); z-index: 500;
+  box-shadow: 0 2px 5px rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; transition: transform .6s cubic-bezier(.3,.7,.4,1); }
+.dash-bussola span { font: 800 12px system-ui, sans-serif; color: #d93025; margin-top: 2px; }
+.dash-bussola::after { content: ""; position: absolute; top: 14px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 9px solid #888; }
+.dash-nav-sem { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; font-weight: 700; color: #333; z-index: 500; }
+.dash-nav-sem::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5a000; margin-right: 6px; vertical-align: 0; }
+.dash-nav.com-gps .dash-nav-sem { display: none; }
+.dash-nav-cred { position: absolute; right: 4px; bottom: 2px; font-size: 9px; color: #555; background: rgba(255,255,255,.7); padding: 0 3px; border-radius: 3px; z-index: 500; }
+
+/* =====================================================================================
+   TELA DE 7" do Pi (1024 x 600): letra maior, menos margem, controles com altura de dedo,
+   textos de apoio (.sub) escondidos, formularios em 2 linhas e mapa ate a borda.
+   ===================================================================================== */
+@media (max-width: 1100px), (max-height: 700px) {
+  html, body { font-size: 16px; }
+  .pequeno, .param .rot small, .param .ref, .param .fora, th { font-size: 13px; }
+  .selo, .selo-sim, .abas a .pct { font-size: 12px; }
+  #tela { padding: 8px 12px 16px; }
+  h1 { font-size: 19px; margin: 0 0 6px; }
+  h2 { font-size: 14px; margin: 12px 0 6px; }
+  .sub { display: none; }
+  button, select, input { min-height: 36px; padding: 5px 10px; }
+  input[type=checkbox], input[type=radio] { min-height: 0; width: 18px; height: 18px; vertical-align: -3px; }
+  input[type=range] { min-height: 0; }
+  .abas a { padding: 9px 12px; }
+  .cartao { padding: 10px 12px; }
+  #menu nav a { padding: 9px 10px; }
+  #menu .topo { padding: 8px 10px; }
+  #menu .status { padding: 6px 10px; }
+  #menu .ic svg { width: 22px; height: 22px; }
+  /* parametro: linha 1 = rotulo | valor | origem | confianca; linha 2 = fonte (largura do resto) */
+  .param { grid-template-columns: minmax(0, 1fr) 150px 128px 128px; gap: 6px 8px; padding: 8px 0; }
+  .param > :nth-child(5) { grid-column: 2 / -1; }
+  .param.cab > :nth-child(5) { display: none; }
+  .param.cab { display: grid; }
+  .param.largo .tab-campo { grid-column: 1 / -1; }
+  .mapa-grande { height: calc(100vh - 220px); min-height: 260px; }
+  .mapa-layout { grid-template-columns: minmax(0, 1fr) 230px; gap: 8px; }
+  .tracado-layout { grid-template-columns: 290px minmax(0, 1fr); gap: 8px; }
+  .can-grade { grid-template-columns: minmax(0, 1fr); }
+  .mapa-layout .mapa-grande { height: calc(100vh - 52px); }
+  .analise { height: calc(100vh - 50px); grid-template-columns: 250px 1fr; }
+}
+
+/* =====================================================================================
+   MOVIMENTO: entrada de tela (opacidade + 8 px), so transform/opacity (o Pi nao aguenta blur).
+   ===================================================================================== */
+#tela > * { animation: entrar .24s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #tela > * { animation: none; }
+  #menu nav .indicador, .mostrador .agulha, .dash-nav-giro, .dash-bussola { transition: none !important; }
+}
+
+/* Teclado virtual para digitar na touchscreen do Pi. */
+.lav-teclado[hidden] { display: none !important; }
+.lav-teclado {
+  position: fixed; z-index: 3000; left: max(12px, calc(var(--lav-menu-largura, 210px) + 12px)); right: 12px; bottom: 10px;
+  max-height: min(46vh, 320px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px; border: 1px solid var(--linha); border-radius: 12px; background: var(--painel);
+  box-shadow: 0 8px 28px rgba(0,0,0,.55); touch-action: manipulation;
+}
+.lav-teclado-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin-bottom: 4px; }
+.lav-teclado-topo strong { overflow: hidden; color: var(--fraco); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.lav-teclado-topo button { min-height: 32px; padding: 3px 12px; }
+.lav-teclado-linha { display: flex; justify-content: center; gap: 5px; margin-top: 5px; }
+.lav-teclado-tecla { flex: 1 1 0; min-width: 0; min-height: 39px; padding: 3px 5px; font-size: 17px; font-weight: 600; line-height: 1; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+.lav-teclado-tecla:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.lav-teclado-aux { flex-grow: 1.35; }
+.lav-teclado-espaco { flex-grow: 3.5; font-size: 13px; }
+.lav-teclado-enter { flex-grow: 1.35; background: var(--acento); color: var(--no-acento); border-color: var(--acento); }
+.lav-teclado-aberto #tela { padding-bottom: max(300px, 48vh); }
+@media (max-width: 650px) {
+  .lav-teclado { left: 8px; right: 8px; bottom: 8px; max-height: 55vh; }
+  .lav-teclado-tecla { min-height: 36px; font-size: 15px; }
+  .lav-teclado-aberto #tela { padding-bottom: 58vh; }
+}
+@media (max-height: 500px) {
+  .lav-teclado { max-height: 60vh; }
+  .lav-teclado-tecla { min-height: 32px; }
+  .lav-teclado-aberto #tela { padding-bottom: 62vh; }
+}
+.cartoes-vivo { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.valor-vivo { font-size: 22px; }
+.valor-vivo .fora, .valor-vivo span.fora { color: var(--erro); }
+.cartao-canal.parado { opacity: .5; }
+
+/* =====================================================================================
+   MOSTRADOR (js/mostrador.js): instrumento de ponteiro
+   ===================================================================================== */
+.mostrador { position: relative; container-type: inline-size; aspect-ratio: 1; max-width: 100%; max-height: 100%; margin: 0 auto; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mostrador svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mostrador .face { fill: var(--painel2); stroke: var(--linha); stroke-width: 1; }
+.mostrador .trilho { fill: none; stroke: var(--eixo); stroke-width: 1; }
+.mostrador .faixa { fill: none; stroke-width: 3; }
+.mostrador .faixa.ok { stroke: var(--ok); } .mostrador .faixa.aviso { stroke: var(--aviso); } .mostrador .faixa.erro { stroke: var(--erro); }
+.mostrador .marcas .maior { stroke: var(--texto); stroke-width: 2; stroke-linecap: round; }
+.mostrador .marcas .menor { stroke: var(--apagado); stroke-width: 1; }
+.mostrador .numeros text { fill: var(--fraco); font: 600 11px system-ui, sans-serif; text-anchor: middle; }
+.mostrador .titulo { fill: var(--apagado); font: 700 8px system-ui, sans-serif; letter-spacing: .12em; text-anchor: middle; }
+.mostrador .fator { fill: var(--apagado); font: 600 8px system-ui, sans-serif; text-anchor: middle; }
+.mostrador .ag1 { stop-color: #ff8a4c; } .mostrador .ag2 { stop-color: var(--acento); }
+.mostrador .agulha { transition: transform .18s cubic-bezier(.34,1.45,.64,1); will-change: transform; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); }
+.mostrador .agulha.partida { transition: transform .45s cubic-bezier(.45,0,.25,1); }
+.mostrador .contrapeso { fill: var(--acento); }
+.mostrador .cubo { stroke: rgba(0,0,0,.6); stroke-width: .8; }
+.mostrador .pico { fill: var(--fraco); }
+.mostrador .leitura { fill: var(--texto); font: 700 26px system-ui, sans-serif; text-anchor: middle; letter-spacing: -.01em; }
+.mostrador .unidade { fill: var(--apagado); font: 600 10px system-ui, sans-serif; text-anchor: middle; }
+.mostrador .interno { fill: var(--fraco); font: 600 10px system-ui, sans-serif; text-anchor: middle; }
+.mostrador.sem-dado .leitura { fill: var(--apagado); }
+.mostrador-centro { position: absolute; left: 50%; top: 28.5%; transform: translateX(-50%); text-align: center; pointer-events: none; }

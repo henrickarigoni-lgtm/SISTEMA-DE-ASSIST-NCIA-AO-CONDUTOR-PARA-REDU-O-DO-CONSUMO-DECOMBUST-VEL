@@ -1,0 +1,5 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "idf.currentSetup": "C:\\esp\\v6.0.1\\esp-idf",
+    "idf.portWin": "COM3"
+}

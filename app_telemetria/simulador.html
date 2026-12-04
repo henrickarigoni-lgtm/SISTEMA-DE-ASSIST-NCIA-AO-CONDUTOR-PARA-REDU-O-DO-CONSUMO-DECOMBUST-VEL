@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>LAV Simulador</title>
+  <style>
+    body { background: #212121; color: #fff; font-family: system-ui, sans-serif; padding: 24px; }
+    button { background: #ff5722; border: 0; color: #000; font-weight: bold; padding: 8px 18px; border-radius: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Simulador de sensores</h1>
+  <p>Envia dados falsos ao backend (evento <code>send</code>), como se fosse o <code>rustfied</code>,
+     para testar a tela sem sensores ligados. Os dados só são gravados no MongoDB se um ensaio
+     tiver sido iniciado (<code>/button_pressed</code>).</p>
+  <p>Taxa: <span id="hz">10</span> Hz · enviados: <span id="n">0</span> · <span id="estado">conectando…</span></p>
+  <button id="parar">Parar</button>
+  <p id="ajuda" hidden style="color:#ff8a65">
+    Não encontrei o backend em <code id="end"></code>.<br>
+    Abra o simulador <b>pelo Pi</b>: na tela do Pi, <code>http://localhost:8080/simulador.html</code>;
+    ou no notebook, com o túnel SSH ligado (<code>ssh -N -L 8080:localhost:8080 pi@raspberrypi.local</code>),
+    <code>http://localhost:8080/simulador.html</code>.
+  </p>
+
+  <script src="js/dados_falsos.js"></script>
+  <script>
+    "use strict";
+    // Uso: simulador.html?hz=10&segundos=30  (sem "segundos" envia ate clicar em Parar)
+    const q = new URLSearchParams(location.search);
+    const HZ = Number(q.get("hz") || 10);
+    const SEGUNDOS = Number(q.get("segundos") || 0);
+    // Mesmo endereco da pagina (o nginx do Pi repassa /socket.io para o backend)
+    const BACKEND = location.protocol.startsWith("http") ? location.origin : "http://localhost:8080";
+    document.getElementById("hz").textContent = HZ;
+
+    const s = document.createElement("script");
+    s.src = `${BACKEND}/socket.io/socket.io.js`;
+    s.onload = () => {
+      const socket = io(BACKEND, { transports: ["websocket"] });
+      let n = 0, t = 0, timer;
+      const parar = () => { clearInterval(timer); document.getElementById("estado").textContent = "parado"; };
+      socket.on("connect", () => {
+        document.getElementById("estado").textContent = "enviando";
+        timer = setInterval(() => {
+          socket.emit("send", gerarDadoFalso((t += 1 / HZ), n));
+          document.getElementById("n").textContent = ++n;
+          if (SEGUNDOS && t >= SEGUNDOS) { parar(); socket.close(); }
+        }, 1000 / HZ);
+      });
+      document.getElementById("parar").onclick = parar;
+    };
+    s.onerror = () => {
+      document.getElementById("estado").textContent = "backend não encontrado";
+      document.getElementById("end").textContent = BACKEND;
+      document.getElementById("ajuda").hidden = false;
+    };
+    document.head.appendChild(s);
+  </script>
+</body>
+</html>

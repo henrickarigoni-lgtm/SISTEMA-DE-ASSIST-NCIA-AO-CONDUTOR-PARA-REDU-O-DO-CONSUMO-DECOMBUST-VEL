@@ -1,0 +1,7 @@
+{
+ "_comentario": "Staging: aponta para os CSV do Lucas fora do app. O pacote (tools/empacotar.py) reescreve este arquivo com as copias locais em exemplos/.",
+ "exemplos": [
+  {"nome": "dados15.csv", "url": "../codigo_lucas/lavisualizar/dados15.csv"},
+  {"nome": "TESTEOITO_FUNFANDO.csv", "url": "../codigo_lucas/lavisualizar/TESTEOITO_FUNFANDO.csv"}
+ ]
+}

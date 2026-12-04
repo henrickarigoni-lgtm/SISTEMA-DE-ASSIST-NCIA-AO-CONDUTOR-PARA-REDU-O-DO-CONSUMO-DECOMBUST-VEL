@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste do motor LAV</title>
+  <style>
+    body { margin: 0; background: #212121; color: #fff; font: 13px system-ui, sans-serif; padding: 12px; }
+    .linha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+    .cartao { background: rgba(0,0,0,.45); border-radius: 10px; padding: 8px 10px; }
+    .cartao h3 { margin: 0 0 4px; font-size: 13px; text-align: center; }
+    canvas { width: 100%; height: 200px; display: block; }
+    #analise canvas { height: 320px; }
+    #info { color: #bdbdbd; margin: 6px 0; }
+    label { margin-right: 14px; }
+  </style>
+</head>
+<body>
+  <!-- Pagina de desenvolvimento: testa o motor (dados, graficos, CSV) sem as telas do app.
+       Abrir com ?demo=1 para dados ao vivo simulados. -->
+  <div id="info">carregando…</div>
+  <div class="linha" id="aovivo"></div>
+  <div class="cartao" id="analise">
+    <h3>Análise de CSV — <span id="arq"></span></h3>
+    <label>Filtro (média móvel): <input id="filtro" type="range" min="1" max="50" value="1"> <b id="fv">1</b></label>
+    <label><input type="radio" name="x" value="tempo" checked> Performance (tempo)</label>
+    <label><input type="radio" name="x" value="amostra"> Qualidade (amostra)</label>
+    <canvas></canvas>
+  </div>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/dados_falsos.js"></script>
+  <script src="js/conexao.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/grafico.js"></script>
+  <script src="js/csv.js"></script>
+  <script>
+    "use strict";
+    // ---- 3 graficos ao vivo, cursor sincronizado ----
+    const vivos = ["acel", "eixo", "vellin"].map((gid) => {
+      const grupo = LAV.grupo[gid];
+      const el = document.createElement("div");
+      el.className = "cartao";
+      el.innerHTML = `<h3>${grupo.titulo}</h3><canvas></canvas>`;
+      document.getElementById("aovivo").appendChild(el);
+      return { grupo, g: new LAV.Grafico(el.querySelector("canvas"), { interativo: true, aoVivo: true, grupoCursor: "vivo" }) };
+    });
+    let versaoDesenhada = -1;
+    function quadro() {
+      if (LAV.dados.versao !== versaoDesenhada) {
+        versaoDesenhada = LAV.dados.versao;
+        for (const { grupo, g } of vivos) {
+          // seguindo: ultimas 150 amostras; pausado: o historico todo (para poder voltar no tempo)
+          const j = LAV.dados.janela(grupo.variaveis, g.pausado ? LAV.dados.capacidade : 150);
+          g.definir({ xs: j.xs, modoX: "tempo", series: grupo.variaveis.map((id, k) => ({
+            nome: LAV.variavel[id].rotulo, unidade: LAV.variavel[id].unidade, cor: LAV.CORES[k], ys: j.series[id] })) }, true);
+        }
+      }
+      vivos.forEach(({ g }) => g.desenhar());
+      ga.desenhar();
+      requestAnimationFrame(quadro);
+    }
+
+    // ---- analise de um CSV real do Lucas ----
+    const ga = new LAV.Grafico(document.querySelector("#analise canvas"), { interativo: true });
+    let csv = null;
+    function montarAnalise() {
+      const janela = +document.getElementById("filtro").value;
+      document.getElementById("fv").textContent = janela;
+      const modoX = document.querySelector("input[name=x]:checked").value;
+      const t0 = performance.now();
+      const series = [];
+      ["acel_x", "acel_y", "acel_z"].forEach((id, k) => {
+        if (janela > 1) series.push({ nome: "bruto", cor: LAV.CORES[k], ys: csv.colunas[id], fraca: true });
+        series.push({ nome: LAV.variavel[id].rotulo, unidade: "m/s²", cor: LAV.CORES[k], ys: LAV.csv.mediaMovel(csv.colunas[id], janela) });
+      });
+      ga.definir({ xs: csv.xs, modoX, series }, true);
+      return performance.now() - t0;
+    }
+    document.getElementById("filtro").oninput = montarAnalise;
+    document.querySelectorAll("input[name=x]").forEach((r) => (r.onchange = () => { ga.resetarZoom(); montarAnalise(); }));
+
+    const ARQ = "../codigo_lucas/lavisualizar/dados15.csv";
+    document.getElementById("arq").textContent = ARQ.split("/").pop();
+    const t0 = performance.now();
+    fetch(ARQ).then((r) => r.text()).then((txt) => {
+      const tLer0 = performance.now();
+      csv = LAV.csv.ler(txt);
+      const tLer = performance.now() - tLer0;
+      const tFiltro = montarAnalise();
+      const t1 = performance.now(); ga.desenhar(); const tDesenho = performance.now() - t1;
+      window.MEDIDAS = { linhas: csv.n, baixar_ms: Math.round(tLer0 - t0), ler_ms: Math.round(tLer), filtro_ms: Math.round(tFiltro), desenho_ms: Math.round(tDesenho), ignoradas: csv.ignoradas };
+      document.getElementById("info").textContent = `CSV: ${csv.n} linhas · ler ${MEDIDAS.ler_ms} ms · desenhar ${MEDIDAS.desenho_ms} ms · colunas ignoradas: ${csv.ignoradas.join(", ") || "nenhuma"}`;
+    });
+
+    LAV.conexao.iniciar();
+    requestAnimationFrame(quadro);
+  </script>
+</body>
+</html>

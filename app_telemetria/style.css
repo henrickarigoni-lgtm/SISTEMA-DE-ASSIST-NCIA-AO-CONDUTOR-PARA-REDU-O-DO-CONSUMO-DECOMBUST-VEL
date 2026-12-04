@@ -1,0 +1,104 @@
+/* Cores do app do Lucas (lavisualizar/lib/realTime.dart) */
+:root {
+  --fundo: #212121;              /* Colors.grey[900] */
+  --cartao: rgba(0, 0, 0, 0.45); /* Colors.black45 */
+  --texto: #ffffff;
+  --texto-suave: #9e9e9e;
+  --destaque: #ff5722;           /* Colors.deepOrange */
+  --botao: #4fc3f7;              /* Colors.lightBlue */
+  --ok: #69f0ae;                 /* Colors.greenAccent */
+  --erro: #ff5252;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Pagina = coluna do tamanho exato da tela: cabecalho em cima, cartoes no resto (sem rolagem) */
+body { display: flex; flex-direction: column; }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+}
+
+.status { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ponto { width: 12px; height: 12px; border-radius: 50%; background: var(--erro); }
+.ponto.ok { background: var(--ok); }
+.taxa { color: var(--texto-suave); }
+
+.acoes { flex: 1; display: flex; justify-content: center; }
+.botao {
+  background: var(--botao);
+  color: #000;
+  font-weight: bold;
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 20px;
+}
+.botao:hover { filter: brightness(1.1); }
+
+.logo { height: 56px; }
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  /* as linhas de cartoes dividem a altura que sobra abaixo do cabecalho;
+     em telas pequenas, cada linha tem no minimo 260 px e a pagina rola */
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(260px, 1fr);
+  gap: 16px;
+  padding: 0 20px 20px;
+}
+
+.cartao {
+  background: var(--cartao);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cartao h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.valores {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  text-align: center;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.valores .rotulo { color: var(--texto); }
+.valores .numero { font-size: 18px; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+.cartao canvas { flex: 1; width: 100%; min-height: 0; }
+
+.estatisticas {
+  display: flex;
+  justify-content: space-around;
+  background: var(--destaque);
+  color: #000;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+.estatisticas b { display: block; font-size: 16px; }

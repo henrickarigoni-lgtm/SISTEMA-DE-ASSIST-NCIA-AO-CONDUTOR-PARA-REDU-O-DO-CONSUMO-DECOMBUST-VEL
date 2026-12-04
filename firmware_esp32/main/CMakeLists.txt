@@ -1,0 +1,27 @@
+idf_component_register(
+    SRCS
+         "main.c"
+         "twai_handler.c"
+         "gvret_serial.c"
+         "can_logger.c"
+         "isotp.c"
+         "uds_client.c"
+         "did_probe.c"
+         "discover.c"
+         "decod_logger.c"
+         "csv_out.c"
+         "multi_did_test.c"
+         "did_sweep.c"
+         "pipeline_test.c"
+         "bus_scan.c"
+         "id_dump.c"
+         "bico_channel.c"
+         "map_channel.c"
+         "porta_test.c"
+         "max6675.c"
+         "hall_channel.c"
+         "display_oled.c"
+         "as5600.c" "link_uart.c" "swap_test.c" "obd_rate_test.c" "lat_test.c"
+    INCLUDE_DIRS "."
+    REQUIRES driver esp_driver_twai esp_driver_uart esp_driver_i2c esp_driver_gpio esp_timer esp_rom esp_adc esp_driver_ledc
+)

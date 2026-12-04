@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>LAV benchmark</title>
+  <style>body{margin:0;background:#212121;color:#fff;font:12px monospace} canvas{display:block;width:1200px;height:400px} #m{width:400px;height:300px}</style>
+</head>
+<body>
+  <!-- Mede o motor da Fase A num computador (Pi ou notebook). Resultado: console.log("BENCH {...}")
+       e no <pre>. Uso no Pi: chromium --headless=new --enable-logging=stderr <url>/bench.html -->
+  <canvas id="c"></canvas><canvas id="m"></canvas><pre id="out">rodando…</pre>
+  <script src="js/catalogo.js"></script><script src="js/canais.js"></script><script src="js/setup_catalogo.js"></script>
+  <script src="js/dados_falsos.js"></script><script src="js/conexao.js"></script><script src="js/dados.js"></script>
+  <script src="js/csv.js"></script><script src="js/sessoes.js"></script><script src="js/plot.js"></script><script src="js/mapa.js"></script>
+  <script>
+  "use strict";
+  (async () => {
+    const R = { ua: navigator.userAgent.slice(0, 80), cpus: navigator.hardwareConcurrency };
+    const url = new URLSearchParams(location.search).get("csv") || "exemplos/dados15.csv";
+    let t = performance.now();
+    const txt = await (await fetch(url)).text();
+    R.baixar_ms = Math.round(performance.now() - t);
+    t = performance.now(); const c = LAV.csv.ler(txt); R.ler_csv_ms = Math.round(performance.now() - t); R.linhas = c.n;
+    t = performance.now(); const s = LAV.sessoes.criar({ nome: "b", origem: "arquivo", ...c }); R.sessao_qualidade_ms = Math.round(performance.now() - t);
+    t = performance.now(); const f = LAV.csv.mediaMovel(s.canais.roll, 20); R.media_movel_ms = +(performance.now() - t).toFixed(1);
+    const p = new LAV.Plot(document.getElementById("c"));
+    const series = ["roll", "acel_y", "vel_z"].flatMap((id, k) => [
+      { nome: id + " bruto", cor: LAV.CORES[k], xs: s.t, ys: s.canais[id], eixo: LAV.variavel[id].unidade, unidade: LAV.variavel[id].unidade, fraca: true },
+      { nome: id, cor: LAV.CORES[k], xs: s.t, ys: LAV.csv.mediaMovel(s.canais[id], 10), eixo: LAV.variavel[id].unidade, unidade: LAV.variavel[id].unidade }]);
+    p.definir({ series, eixoX: { tipo: "tempo" } });
+    const tempos = [];
+    for (let i = 0; i < 20; i++) { p.sujo = p.baseSuja = true; p.cursor = s.t[(i * 3000) % s.n]; const a = performance.now(); p.desenhar(); tempos.push(performance.now() - a); }
+    tempos.sort((a, b) => a - b);
+    R.plot_6series_ms_mediana = +tempos[10].toFixed(1); R.plot_ms_max = +tempos[19].toFixed(1);
+    p.definirVista([100, 160]); { const a = performance.now(); p.sujo = p.baseSuja = true; p.desenhar(); R.plot_zoom60s_ms = +(performance.now() - a).toFixed(1); }
+    const m = new LAV.Mapa(document.getElementById("m"));
+    m.definir({ trilhas: [{ nome: "b", cor: "#ff0", lat: s.canais.lat, lon: s.canais.long }] });
+    { const a = performance.now(); m.sujo = true; m.desenhar(); R.mapa_ms = +(performance.now() - a).toFixed(1); }
+    { const a = performance.now(); m.marcadores = [{ trilha: 0, i: 5000 }]; m.sujo = true; m.desenhar(); R.mapa_so_cursor_ms = +(performance.now() - a).toFixed(1); }
+    { const ts = []; for (let i = 0; i < 20; i++) { p.cursor = s.t[(i * 2900) % s.n]; p.sujo = true; const a = performance.now(); p.desenhar(); ts.push(performance.now() - a); }
+      ts.sort((a, b) => a - b); R.plot_so_cursor_ms_mediana = +ts[10].toFixed(1); }
+    // quadros por segundo redesenhando o grafico a cada quadro (pior caso: cursor movendo)
+    let n = 0; const t0 = performance.now();
+    await new Promise((ok) => { const q = () => { p.sujo = true; p.cursor = s.t[(n * 97) % s.n]; p.desenhar(); n++; performance.now() - t0 < 5000 ? requestAnimationFrame(q) : ok(); }; requestAnimationFrame(q); });
+    R.fps_movendo_cursor = +(n / ((performance.now() - t0) / 1000)).toFixed(1);
+    document.getElementById("out").textContent = JSON.stringify(R, null, 1);
+    console.log("BENCH " + JSON.stringify(R));
+  })().catch((e) => console.log("BENCH ERRO " + e.message));
+  </script>
+</body>
+</html>
